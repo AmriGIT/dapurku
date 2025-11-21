@@ -33,7 +33,10 @@ class UserDTO
                 'lokasi'         => $user->dapur->lokasi,
                 'kepala_dapur'   => $user->dapur->kepala_dapur,
                 'foto'           => $user->dapur->foto,
-                'foto_url'       => $user->dapur->foto_url ?? asset('images/default-dapur.jpg'),
+                'nik'            => $user->dapur->nik,
+                'alamat'         => $user->dapur->alamat,
+                'foto_ktp'       => $user->dapur->foto_ktp,
+                'foto_dapur'     => $user->dapur->foto_dapur,
             ];
         } else if ($user->supplierCompanyDetail) {
             $this->subtypes += ['nib' =>$user->supplierCompanyDetail->nib];

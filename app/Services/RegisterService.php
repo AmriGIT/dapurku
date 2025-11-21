@@ -33,20 +33,37 @@ class RegisterService
                 'roles'    => 'required|array|min:1',
 
                 'subtypes'        => 'required|array',
-                'subtypes.type'   => 'required|string|in:personal,corporate,kepala_dapur,gudang,admin_dapur',
+                'subtypes.type'   => 'required|string|in:personal,corporate,kepala_dapur',
 
 
                 'subtypes.nib'    => 'required_if:subtypes.type,corporate|string|max:100|unique:supplier_company_details,nib',
-                'subtypes.nomor_register' => 'required_if:subtypes.type,kepala_dapur,gudang,admin_dapur|string|max:100|nullable',
-                'subtypes.lokasi' => 'required_if:subtypes.type,kepala_dapur,gudang,admin_dapur|string|max:255|nullable',
-                'subtypes.kepala_dapur' => 'required_if:subtypes.type,kepala_dapur,gudang,admin_dapur|string|max:100|nullable',
+                'subtypes.nomor_register' => 'required_if:subtypes.type,kepala_dapur,dapur|string|max:100|nullable|unique:dapurs,nomor_register',
+                'subtypes.lokasi' => 'required_if:subtypes.type,kepala_dapur,dapur|string|max:255|nullable',
+                'subtypes.kepala_dapur' => 'required_if:subtypes.type,kepala_dapur,dapur|string|max:100|nullable',
+                'subtypes.nik' => 'required_if:subtypes.type,kepala_dapur,dapur|string|max:100|nullable|unique:dapurs,nik',
+                'subtypes.alamat' => 'required_if:subtypes.type,kepala_dapur,dapur|string|max:255|nullable',
+
                 'subtypes.foto' => [
-                    'required_if:subtypes.type,kepala_dapur,gudang,admin_dapur',
+                    'required_if:subtypes.type,kepala_dapur',
                     'file',
                     'image',
                     'mimes:jpeg,png,jpg',
                     'max:2048', // 2MB
-                ]
+                ],
+                'subtypes.foto_ktp' => [
+                    'required_if:subtypes.type,kepala_dapur',
+                    'file',
+                    'image',
+                    'mimes:jpeg,png,jpg',
+                    'max:2048', // 2MB
+                ],
+                'subtypes.foto_dapur' => [
+                    'required_if:subtypes.type,kepala_dapur',
+                    'file',
+                    'image',
+                    'mimes:jpeg,png,jpg',
+                    'max:2048', // 2MB
+                ],
 
 
             ])->validate();
@@ -85,21 +102,39 @@ class RegisterService
                     'nib'          => $validated['subtypes']['nib'],
                 ]);
             } else if ($roleName === 'dapur' && in_array($subtypeName, ['kepala_dapur', 'gudang', 'admin_dapur'])) {
-                $fotoName = null;
+                $fotoSelfi = null;
+                $fotoKtp = null;
+                $fotoDapur = null;
 
                 // Handle Foto Upload
                 if (isset($data['subtypes']['foto']) && $data['subtypes']['foto'] instanceof \Illuminate\Http\UploadedFile) {
                     $file = $data['subtypes']['foto'];
-                    $fotoName = 'dapur-' . $user->id . '-' . time() . '.' . $file->getClientOriginalExtension();
-                    $file->storeAs('public/dapur', $fotoName);
+                    $fotoSelfi = 'selfi-' . $user->id . '-' . time() . '.' . $file->getClientOriginalExtension();
+                    $file->storeAs('public/dapur/'.$validated['email'], $fotoSelfi);
                 }
+
+                if (isset($data['subtypes']['foto_ktp']) && $data['subtypes']['foto_ktp'] instanceof \Illuminate\Http\UploadedFile) {
+                    $file = $data['subtypes']['foto_ktp'];
+                    $fotoKtp = 'ktp-' . $user->id . '-' . time() . '.' . $file->getClientOriginalExtension();
+                    $file->storeAs('public/dapur/'.$validated['email'], $fotoKtp);
+                }
+                if (isset($data['subtypes']['foto_dapur']) && $data['subtypes']['foto_dapur'] instanceof \Illuminate\Http\UploadedFile) {
+                    $file = $data['subtypes']['foto_dapur'];
+                    $fotoDapur = 'dapur-' . $user->id . '-' . time() . '.' . $file->getClientOriginalExtension();
+                    $file->storeAs('public/dapur/'.$validated['email'], $fotoDapur);
+                }
+                
 
                 Dapur::create([
                     'user_id'        => $user->id,
                     'nomor_register' => $validated['subtypes']['nomor_register'],
                     'lokasi'         => $validated['subtypes']['lokasi'],
                     'kepala_dapur'   => $validated['subtypes']['kepala_dapur'],
-                    'foto'           => $fotoName,
+                    'foto'           => $fotoSelfi,
+                    'nik'            => $validated['subtypes']['nik'],
+                    'alamat'         => $validated['subtypes']['alamat'],
+                    'foto_ktp'       => $fotoKtp,
+                    'foto_dapur'     => $fotoDapur,
                 ]);
             }
 

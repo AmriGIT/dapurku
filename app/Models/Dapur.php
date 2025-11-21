@@ -12,7 +12,11 @@ class Dapur extends Model
         'nomor_register',
         'lokasi',
         'kepala_dapur',
-        'foto'
+        'foto',
+        'nik',
+        'alamat',
+        'foto_ktp',
+        'foto_dapur',
     ];
 
     public function dapurUser()
